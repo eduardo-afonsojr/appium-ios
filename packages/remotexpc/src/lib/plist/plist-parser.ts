@@ -89,7 +89,7 @@ export function parsePlist(xmlData: string | Buffer): PlistDictionary {
       case 'integer':
         return parseInt(node.textContent || '0', 10);
       case 'real':
-        return parseFloat(node.textContent || '0');
+        return parseReal(node.textContent || '0');
       case 'true':
         return true;
       case 'false':
@@ -160,4 +160,17 @@ export function parsePlist(xmlData: string | Buffer): PlistDictionary {
 
     return result;
   }
+}
+
+/**
+ * Parses the text of a `<real>` tag. CoreFoundation writes the infinities as `+infinity` and
+ * `-infinity`, and plistlib as `inf` and `-inf`, which `parseFloat` only reads as NaN, so they
+ * are matched first, in any case. Any other text is parsed with `parseFloat`, as before.
+ */
+function parseReal(text: string): number {
+  const infinity = /^\s*([+-]?)inf(?:inity)?\s*$/i.exec(text);
+  if (infinity) {
+    return infinity[1] === '-' ? -Infinity : Infinity;
+  }
+  return parseFloat(text);
 }

@@ -331,6 +331,42 @@ describe('Plist Parser', function () {
       assert.strictEqual(Object.keys(emptyDict).length, 0);
     });
   });
+
+  describe('Reals', function () {
+    function parseReal(text: string): PlistDictionary[string] {
+      return parseXmlPlist(`<plist version="1.0"><dict><key>value</key><real>${text}</real></dict></plist>`).value;
+    }
+
+    it('should parse the infinities as CoreFoundation and plistlib write them', function () {
+      for (const [text, value] of [
+        ['+infinity', Infinity],
+        ['-infinity', -Infinity],
+        ['infinity', Infinity],
+        ['inf', Infinity],
+        ['-inf', -Infinity],
+        ['+inf', Infinity],
+        ['Infinity', Infinity],
+        ['-Infinity', -Infinity],
+        [' -INF ', -Infinity],
+      ] as const) {
+        assert.strictEqual(parseReal(text), value, text);
+      }
+    });
+
+    it('should parse other reals as before', function () {
+      for (const [text, value] of [
+        ['1.5', 1.5],
+        ['-2.5e-7', -2.5e-7],
+        ['1e300', 1e300],
+        ['0', 0],
+        ['3', 3],
+      ] as const) {
+        assert.strictEqual(parseReal(text), value, text);
+      }
+      assert.ok(Number.isNaN(parseReal('nan')));
+      assert.ok(Number.isNaN(parseReal('NaN')));
+    });
+  });
 });
 
 describe('XML Plist Dictionary Keys', function () {
